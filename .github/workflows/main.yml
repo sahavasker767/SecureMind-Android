@@ -27,6 +27,11 @@ jobs:
       - name: Extract Android project
         run: unzip -q SecureMindAI-source-v0.1.1.zip
 
+      - name: Inspect permission scanner source
+        run: |
+          echo "===== AppPermission.kt ====="
+          sed -n '1,180p' SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt
+
       - name: Build APK
         run: gradle -p SecureMindAI assembleDebug
 
