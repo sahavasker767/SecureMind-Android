@@ -200,7 +200,7 @@ fun SecurityScanScreen(
             )
         }
         Text(
-            "সীমাবদ্ধতা: এটি স্থানীয় risk-indicator audit; malware signature database বা Play Protect scan নয়। কোনো স্কোরই অ্যাপটি ভাইরাস—এমন প্রমাণ নয়। Android-এর package visibility সীমার কারণে সব installed package দেখা নাও যেতে পারে।",
+            "সীমাবদ্ধতা: এটি স্থানীয় risk-indicator audit; malware signature database বা Play Protect scan নয়। কোনো স্কোরই অ্যাপটি ভাইরাস—এমন প্রমাণ নয়। পূর্ণ app inventory-এর জন্য QUERY_ALL_PACKAGES permission ব্যবহৃত হয়; Google Play-এ প্রকাশের আগে এই restricted permission-এর policy approval প্রয়োজন।",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp)
