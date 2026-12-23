@@ -1,6 +1,10 @@
 package com.securemindai.app
 
 import android.os.Bundle
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -17,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.securemindai.app.ui.AppPermission
 import com.securemindai.app.ui.SecurityScanScreen
 import com.securemindai.app.ui.loadLaunchableApps
@@ -42,6 +47,42 @@ private fun SecureMindApp(onLoadApps: () -> List<AppPermission>) {
     var page by remember { mutableStateOf(Page.HOME) }
     var apps by remember { mutableStateOf(emptyList<AppPermission>()) }
     var loaded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var packageAlert by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(context) {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                intent ?: return
+                if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+                val packageName = intent.data?.schemeSpecificPart ?: "অজানা অ্যাপ"
+                packageAlert = when (intent.action) {
+                    Intent.ACTION_PACKAGE_ADDED -> "নতুন অ্যাপ ইনস্টল হয়েছে: $packageName"
+                    Intent.ACTION_PACKAGE_REMOVED -> "একটি অ্যাপ সরানো হয়েছে: $packageName"
+                    else -> null
+                }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+
+    LaunchedEffect(packageAlert) {
+        val message = packageAlert ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        packageAlert = null
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(
         primary = Mint,
@@ -55,6 +96,7 @@ private fun SecureMindApp(onLoadApps: () -> List<AppPermission>) {
         error = Color(0xFFFF7777)
     )) {
         Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = DeepNavy,
             topBar = {
                 TopAppBar(
@@ -244,6 +286,11 @@ private fun ToolsScreen(modifier: Modifier, onGuide: () -> Unit, onPhishing: () 
         contentPadding = PaddingValues(bottom = 24.dp)) {
         item { Text("Security Tools", style = MaterialTheme.typography.headlineSmall) }
         item { Text("নিচের টুলগুলো আলাদাভাবে খুলে ব্যবহার করুন।", color = Color(0xFFB4C9CF)) }
+        item {
+            FeatureCard(Icons.Default.NotificationsActive, "Live App Install Alerts",
+                "SecureMind খোলা থাকা অবস্থায় নতুন app install বা uninstall হলে তাৎক্ষণিক in-app alert দেখাবে। অ্যাপ বন্ধ থাকলে এটি background monitoring নয়।",
+                "বুঝেছি", onClick = { })
+        }
         item { FeatureCard(Icons.Default.Link, "Phishing Link Check",
             "URL-এর গঠন ও পরিচিত সন্দেহজনক সংকেত পরীক্ষা করুন।", "লিংক পরীক্ষা খুলুন", onPhishing) }
         item { FeatureCard(Icons.Default.Wifi, "Network Status",
