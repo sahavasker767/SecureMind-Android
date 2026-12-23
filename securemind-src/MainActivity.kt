@@ -25,14 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.securemindai.app.ui.AppPermission
 import com.securemindai.app.ui.SecurityScanScreen
-import com.securemindai.app.ui.loadLaunchableApps
+import com.securemindai.app.ui.loadInstalledApps
 import com.securemindai.app.ui.PhishingCheckScreen
 import com.securemindai.app.ui.NetworkSecurityScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SecureMindApp(onLoadApps = { loadLaunchableApps(this) }) }
+        setContent { SecureMindApp(onLoadApps = { loadInstalledApps(this) }) }
     }
 }
 
@@ -196,7 +196,7 @@ private fun HomeScreen(
                         }
                     }
                     Text(
-                        if (loaded) "${appCount}টি দৃশ্যমান অ্যাপের তথ্য প্রস্তুত।" else "এখনও এই সেশনে অ্যাপ অডিট চালানো হয়নি।",
+                        if (loaded) "${appCount}টি ইনস্টল করা অ্যাপের তথ্য প্রস্তুত।" else "এখনও এই সেশনে অ্যাপ অডিট চালানো হয়নি।",
                         color = Color(0xFFD5E8E6)
                     )
                     Button(onClick = onScan, modifier = Modifier.fillMaxWidth(),
@@ -211,7 +211,7 @@ private fun HomeScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MetricCard("APP INVENTORY", if (loaded) appCount.toString() else "—",
-                    "দৃশ্যমান অ্যাপ", Modifier.weight(1f))
+                    "ইনস্টল করা অ্যাপ", Modifier.weight(1f))
                 MetricCard("SCAN STATUS", if (loaded) "Ready" else "Pending",
                     "এই সেশনের অবস্থা", Modifier.weight(1f))
             }
@@ -317,7 +317,7 @@ private fun PermissionScreen(modifier: Modifier, apps: List<AppPermission>, load
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("App Permission Audit", style = MaterialTheme.typography.titleLarge)
-                Text("Launcher-এ দেখা যায় এমন অ্যাপ", style = MaterialTheme.typography.bodySmall)
+                Text("ফোনে ইনস্টল করা অ্যাপ", style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
         }
