@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,30 +26,11 @@ jobs:
       - name: Extract Android project
         run: unzip -q SecureMindAI-source-v0.1.1.zip
 
-      - name: Fix PackageInfo overload selection
+      - name: Apply maintained SecureMind source
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          path = Path("SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt")
-          source = path.read_text()
-          pattern = r"(?ms)^        val appInfo = try \{\n.*?^        \} catch \(_:\ Exception\) \{"
-          replacement = """        val appInfo = try {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        pm.getPackageInfo(
-                            pkg,
-                            PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
-                        )
-                    } else {
-                        pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
-                    }
-                } catch (_: Exception) {"""
-          updated, count = re.subn(pattern, lambda _: replacement, source, count=1)
-          if count != 1:
-              raise SystemExit("Expected AppPermission.kt block not found; refusing to patch an unknown source version.")
-          path.write_text(updated)
-          PY
+          cp securemind-src/MainActivity.kt SecureMindAI/app/src/main/java/com/securemindai/app/MainActivity.kt
+          cp securemind-src/AppPermission.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt
+          cp securemind-src/SecurityScan.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/SecurityScan.kt
 
       - name: Build APK
         run: gradle -p SecureMindAI assembleDebug
