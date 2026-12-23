@@ -28,7 +28,8 @@ jobs:
 
       - name: Inspect Android project configuration
         run: |
-          find SecureMindAI/app -maxdepth 3 -type f \\( -name 'build.gradle*' -o -name 'AndroidManifest.xml' \\) -print -exec sed -n '1,240p' {} \\;
+          find SecureMindAI/app -maxdepth 3 -type f -name 'build.gradle*' -print -exec sed -n '1,240p' {} +
+          find SecureMindAI/app -maxdepth 3 -type f -name 'AndroidManifest.xml' -print -exec sed -n '1,240p' {} +
       - name: Apply maintained SecureMind source
         run: |
           cp securemind-src/MainActivity.kt SecureMindAI/app/src/main/java/com/securemindai/app/MainActivity.kt
