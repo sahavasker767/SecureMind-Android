@@ -27,10 +27,34 @@ jobs:
       - name: Extract Android project
         run: unzip -q SecureMindAI-source-v0.1.1.zip
 
-      - name: Inspect permission scanner source
+      - name: Fix PackageInfo overload selection
         run: |
-          echo "===== AppPermission.kt ====="
-          sed -n '1,180p' SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt")
+          source = path.read_text()
+          old = """        val appInfo = try {
+                    val flags = if (Build.VERSION.SDK_INT >= 33) {
+                        PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+                    } else {
+                        PackageManager.GET_PERMISSIONS
+                    }
+                    pm.getPackageInfo(pkg, flags)
+                } catch (_: Exception) {"""
+          new = """        val appInfo = try {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        pm.getPackageInfo(
+                            pkg,
+                            PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+                        )
+                    } else {
+                        pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
+                    }
+                } catch (_: Exception) {"""
+          if old not in source:
+              raise SystemExit("Expected AppPermission.kt block not found; refusing to patch an unknown source version.")
+          path.write_text(source.replace(old, new, 1))
+          PY
 
       - name: Build APK
         run: gradle -p SecureMindAI assembleDebug
