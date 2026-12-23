@@ -153,7 +153,7 @@ private fun HomeScreen(
                         }
                     }
                     Text(
-                        if (loaded) "$appCountটি দৃশ্যমান অ্যাপের তথ্য প্রস্তুত।" else "এখনও এই সেশনে অ্যাপ অডিট চালানো হয়নি।",
+                        if (loaded) "${appCount}টি দৃশ্যমান অ্যাপের তথ্য প্রস্তুত।" else "এখনও এই সেশনে অ্যাপ অডিট চালানো হয়নি।",
                         color = Color(0xFFD5E8E6)
                     )
                     Button(onClick = onScan, modifier = Modifier.fillMaxWidth(),
