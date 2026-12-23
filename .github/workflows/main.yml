@@ -26,6 +26,9 @@ jobs:
       - name: Extract Android project
         run: unzip -q SecureMindAI-source-v0.1.1.zip
 
+      - name: Inspect Android project configuration
+        run: |
+          find SecureMindAI/app -maxdepth 3 -type f \\( -name 'build.gradle*' -o -name 'AndroidManifest.xml' \\) -print -exec sed -n '1,240p' {} \\;
       - name: Apply maintained SecureMind source
         run: |
           cp securemind-src/MainActivity.kt SecureMindAI/app/src/main/java/com/securemindai/app/MainActivity.kt
