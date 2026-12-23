@@ -291,7 +291,7 @@ private fun ToolsScreen(modifier: Modifier, onGuide: () -> Unit, onPhishing: () 
                 shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = Mint)
+                        Icon(Icons.Default.Notifications, contentDescription = null, tint = Mint)
                         Spacer(Modifier.width(10.dp))
                         Text("Live App Install Alerts", style = MaterialTheme.typography.titleMedium)
                     }
