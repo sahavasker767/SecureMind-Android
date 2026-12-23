@@ -115,7 +115,7 @@ fun SecurityScanScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Device App Security Scan", style = MaterialTheme.typography.titleLarge)
-                Text("ফোনে দৃশ্যমান launcher apps পরীক্ষা করে ঝুঁকির কারণ আলাদা করে দেখানো হবে।")
+                Text("ফোনে দৃশ্যমান installed apps পরীক্ষা করে ঝুঁকির কারণ আলাদা করে দেখানো হবে।")
                 Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Security, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
@@ -174,7 +174,7 @@ fun SecurityScanScreen(
             }
             Text("স্ক্যানের ফলাফল", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
             if (results.isEmpty()) {
-                Text("কোনো launcher app-এর তথ্য পাওয়া যায়নি।")
+                Text("কোনো installed app-এর তথ্য পাওয়া যায়নি।")
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -195,7 +195,7 @@ fun SecurityScanScreen(
         } else {
             Spacer(Modifier.height(12.dp))
             Text(
-                "স্ক্যান চালালে প্রতিটি দৃশ্যমান অ্যাপের সংবেদনশীল অনুমতি, installer, debug build flag এবং signing certificate fingerprint দেখা হবে।",
+                "স্ক্যান চালালে প্রতিটি ইনস্টল করা অ্যাপের সংবেদনশীল অনুমতি, installer, debug build flag এবং signing certificate fingerprint দেখা হবে।",
                 style = MaterialTheme.typography.bodyMedium
             )
         }
