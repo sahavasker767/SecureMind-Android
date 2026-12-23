@@ -34,22 +34,22 @@ jobs:
           path = Path("SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt")
           source = path.read_text()
           old = """        val appInfo = try {
-                    val flags = if (Build.VERSION.SDK_INT >= 33) {
-                        PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
-                    } else {
-                        PackageManager.GET_PERMISSIONS
-                    }
-                    pm.getPackageInfo(pkg, flags)
+            val flags = if (Build.VERSION.SDK_INT >= 33) {
+                PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+            } else {
+                PackageManager.GET_PERMISSIONS
+            }
+            pm.getPackageInfo(pkg, flags)
                 } catch (_: Exception) {"""
           new = """        val appInfo = try {
                     if (Build.VERSION.SDK_INT >= 33) {
                         pm.getPackageInfo(
                             pkg,
-                            PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+                    PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
                         )
-                    } else {
+            } else {
                         pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
-                    }
+            }
                 } catch (_: Exception) {"""
           if old not in source:
               raise SystemExit("Expected AppPermission.kt block not found; refusing to patch an unknown source version.")
