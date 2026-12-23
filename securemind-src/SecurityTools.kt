@@ -30,8 +30,8 @@ private fun inspectLink(raw: String): LinkCheck {
     val suspiciousWords = listOf("login", "verify", "wallet", "bank", "password", "account", "secure", "gift", "claim")
     if (suspiciousWords.any { host.contains(it) }) reasons += "ডোমেইনে লগইন/অ্যাকাউন্ট-সংক্রান্ত শব্দ আছে"
     if (uri?.userInfo != null) reasons += "URL-এ @-এর আগে অতিরিক্ত user-info আছে"
-    if (reasons.isEmpty()) reasons += "সাধারণ URL-ভিত্তিক নিয়মে স্পষ্ট সন্দেহজনক সংকেত পাওয়া যায়নি"
-    return LinkCheck(reasons.none { it.contains("সন্দেহজনক") } && reasons.size == 1, host, reasons)
+    if (reasons.isEmpty()) reasons += "পরীক্ষায় উল্লেখযোগ্য URL ঝুঁকির সংকেত মেলেনি"
+    return LinkCheck(reasons.size == 1 && reasons[0].startsWith("পরীক্ষায়"), host, reasons)
 }
 
 @Composable
