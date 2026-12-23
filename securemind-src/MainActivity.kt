@@ -15,7 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.securemindai.app.ui.AppPermission
 import com.securemindai.app.ui.SecurityScanScreen
-import com.securemindai.app.ui.loadLaunchableApps\nimport com.securemindai.app.ui.PhishingCheckScreen\nimport com.securemindai.app.ui.NetworkSecurityScreen
+import com.securemindai.app.ui.loadLaunchableApps
+import com.securemindai.app.ui.PhishingCheckScreen
+import com.securemindai.app.ui.NetworkSecurityScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +45,9 @@ private fun SecureMindApp(onLoadApps: () -> List<AppPermission>) {
                     NavigationBarItem(selected = page == Page.HOME, onClick = { page = Page.HOME }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Home") })
                     NavigationBarItem(selected = page == Page.SCAN, onClick = { page = Page.SCAN }, icon = { Icon(Icons.Default.Security, null) }, label = { Text("Security Scan") })
                     NavigationBarItem(selected = page == Page.PERMISSIONS, onClick = { page = Page.PERMISSIONS }, icon = { Icon(Icons.Default.Apps, null) }, label = { Text("App Audit") })
-                    NavigationBarItem(selected = page == Page.GUIDE, onClick = { page = Page.GUIDE }, icon = { Icon(Icons.Default.MenuBook, null) }, label = { Text("Guide") })\n                    NavigationBarItem(selected = page == Page.PHISHING, onClick = { page = Page.PHISHING }, icon = { Icon(Icons.Default.Link, null) }, label = { Text("Link Check") })\n                    NavigationBarItem(selected = page == Page.NETWORK, onClick = { page = Page.NETWORK }, icon = { Icon(Icons.Default.Wifi, null) }, label = { Text("Network") })
+                    NavigationBarItem(selected = page == Page.GUIDE, onClick = { page = Page.GUIDE }, icon = { Icon(Icons.Default.MenuBook, null) }, label = { Text("Guide") })
+                    NavigationBarItem(selected = page == Page.PHISHING, onClick = { page = Page.PHISHING }, icon = { Icon(Icons.Default.Link, null) }, label = { Text("Link Check") })
+                    NavigationBarItem(selected = page == Page.NETWORK, onClick = { page = Page.NETWORK }, icon = { Icon(Icons.Default.Wifi, null) }, label = { Text("Network") })
                 }
             }
         ) { padding ->
@@ -55,7 +59,9 @@ private fun SecureMindApp(onLoadApps: () -> List<AppPermission>) {
                 Page.PERMISSIONS -> PermissionScreen(Modifier.padding(padding), apps, loaded, onRefresh = {
                     apps = onLoadApps(); loaded = true
                 })
-                Page.GUIDE -> GuideScreen(Modifier.padding(padding))\n                Page.PHISHING -> PhishingCheckScreen(Modifier.padding(padding))\n                Page.NETWORK -> NetworkSecurityScreen(Modifier.padding(padding))
+                Page.GUIDE -> GuideScreen(Modifier.padding(padding))
+                Page.PHISHING -> PhishingCheckScreen(Modifier.padding(padding))
+                Page.NETWORK -> NetworkSecurityScreen(Modifier.padding(padding))
             }
         }
     }
