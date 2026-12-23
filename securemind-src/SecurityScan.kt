@@ -168,7 +168,7 @@ fun SecurityScanScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Default.Share, contentDescription = null)
+                Icon(Icons.Default.Security, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("স্ক্যান রিপোর্ট শেয়ার করুন")
             }
