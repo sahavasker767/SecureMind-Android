@@ -287,9 +287,18 @@ private fun ToolsScreen(modifier: Modifier, onGuide: () -> Unit, onPhishing: () 
         item { Text("Security Tools", style = MaterialTheme.typography.headlineSmall) }
         item { Text("নিচের টুলগুলো আলাদাভাবে খুলে ব্যবহার করুন।", color = Color(0xFFB4C9CF)) }
         item {
-            FeatureCard(Icons.Default.NotificationsActive, "Live App Install Alerts",
-                "SecureMind খোলা থাকা অবস্থায় নতুন app install বা uninstall হলে তাৎক্ষণিক in-app alert দেখাবে। অ্যাপ বন্ধ থাকলে এটি background monitoring নয়।",
-                "বুঝেছি", onClick = { })
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Panel),
+                shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = Mint)
+                        Spacer(Modifier.width(10.dp))
+                        Text("Live App Install Alerts", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text("SecureMind খোলা থাকা অবস্থায় নতুন app install বা uninstall হলে তাৎক্ষণিক in-app alert দেখাবে। অ্যাপ বন্ধ থাকলে এটি background monitoring নয়।",
+                        color = Color(0xFFB4C9CF), style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
         item { FeatureCard(Icons.Default.Link, "Phishing Link Check",
             "URL-এর গঠন ও পরিচিত সন্দেহজনক সংকেত পরীক্ষা করুন।", "লিংক পরীক্ষা খুলুন", onPhishing) }
