@@ -1,7 +1,6 @@
 package com.securemindai.app.ui
 
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -40,18 +39,17 @@ private val sensitivePermissions = linkedMapOf(
     "android.permission.BODY_SENSORS" to "Body sensors"
 )
 
+private val packageAuditFlags: Int
+    get() = PackageManager.GET_PERMISSIONS or
+        if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
+        else PackageManager.GET_SIGNATURES
+
 @Suppress("DEPRECATION")
-private fun packageInfoWithDetails(pm: PackageManager, packageName: String) =
+private fun installedPackagesWithDetails(pm: PackageManager) =
     if (Build.VERSION.SDK_INT >= 33) {
-        pm.getPackageInfo(
-            packageName,
-            PackageManager.PackageInfoFlags.of(
-                (PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES).toLong()
-            )
-        )
+        pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(packageAuditFlags.toLong()))
     } else {
-        pm.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS or
-            if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES)
+        pm.getInstalledPackages(packageAuditFlags)
     }
 
 @Suppress("DEPRECATION")
@@ -67,22 +65,10 @@ private fun signingFingerprint(packageInfo: android.content.pm.PackageInfo): Str
 }
 
 @Suppress("DEPRECATION")
-fun loadLaunchableApps(context: Context): List<AppPermission> {
+fun loadInstalledApps(context: Context): List<AppPermission> {
     val pm = context.packageManager
-    val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-    val resolved = if (Build.VERSION.SDK_INT >= 33) {
-        pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
-    } else {
-        pm.queryIntentActivities(intent, 0)
-    }
-
-    return resolved.mapNotNull { info ->
-        val packageName = info.activityInfo?.packageName ?: return@mapNotNull null
-        val packageInfo = try {
-            packageInfoWithDetails(pm, packageName)
-        } catch (_: Exception) {
-            return@mapNotNull null
-        }
+    return installedPackagesWithDetails(pm).mapNotNull { packageInfo ->
+        val packageName = packageInfo.packageName
         val appInfo = packageInfo.applicationInfo ?: return@mapNotNull null
         val requested = packageInfo.requestedPermissions?.toSet().orEmpty()
         val details = sensitivePermissions.mapNotNull { (permission, label) ->
@@ -99,9 +85,10 @@ fun loadLaunchableApps(context: Context): List<AppPermission> {
         } catch (_: Exception) {
             null
         }
+        val label = runCatching { appInfo.loadLabel(pm).toString() }.getOrDefault(packageName)
 
         AppPermission(
-            label = info.loadLabel(pm).toString(),
+            label = label,
             packageName = packageName,
             permissions = details,
             isSystemApp = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
