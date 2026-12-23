@@ -142,6 +142,36 @@ fun SecurityScanScreen(
                 SummaryTile("পর্যালোচনা", flagged.toString(), Modifier.weight(1f))
                 SummaryTile("উচ্চ সংকেত", results.count { it.score >= 6 }.toString(), Modifier.weight(1f))
             }
+            OutlinedButton(
+                onClick = {
+                    val report = buildString {
+                        appendLine("SecureMind AI - App Risk Audit")
+                        appendLine("Scan time: ${DateFormat.getDateTimeInstance().format(Date())}")
+                        appendLine("Apps checked: ${apps.size}")
+                        appendLine("Apps needing review: ${flagged}")
+                        appendLine("Note: risk indicators only; this is not a malware verdict.")
+                        results.forEach { item ->
+                            appendLine()
+                            appendLine("${item.app.label} (${item.app.packageName})")
+                            appendLine("Risk indicator score: ${item.score}/10")
+                            item.reasons.forEach { appendLine("- $it") }
+                            appendLine("Installer: ${item.app.installerPackage ?: "Unknown"}")
+                            appendLine("Signing SHA-256: ${item.app.signingCertificateSha256 ?: "Unavailable"}")
+                        }
+                    }
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "SecureMind Security Scan Report")
+                        putExtra(Intent.EXTRA_TEXT, report)
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share scan report"))
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("স্ক্যান রিপোর্ট শেয়ার করুন")
+            }
             Text("স্ক্যানের ফলাফল", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
             if (results.isEmpty()) {
                 Text("কোনো launcher app-এর তথ্য পাওয়া যায়নি।")
