@@ -30,7 +30,7 @@ jobs:
         run: |
           cp securemind-src/MainActivity.kt SecureMindAI/app/src/main/java/com/securemindai/app/MainActivity.kt
           cp securemind-src/AppPermission.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt
-          cp securemind-src/SecurityScan.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/SecurityScan.kt
+          cp securemind-src/SecurityScan.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/SecurityScan.kt\n          cp securemind-src/SecurityTools.kt SecureMindAI/app/src/main/java/com/securemindai/app/ui/SecurityTools.kt
 
       - name: Build APK
         run: gradle -p SecureMindAI assembleDebug
