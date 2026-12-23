@@ -31,29 +31,25 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
+
           path = Path("SecureMindAI/app/src/main/java/com/securemindai/app/ui/AppPermission.kt")
           source = path.read_text()
-          old = """        val appInfo = try {
-            val flags = if (Build.VERSION.SDK_INT >= 33) {
-                PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
-            } else {
-                PackageManager.GET_PERMISSIONS
-            }
-            pm.getPackageInfo(pkg, flags)
-                } catch (_: Exception) {"""
-          new = """        val appInfo = try {
+          pattern = r"(?ms)^        val appInfo = try \{\n.*?^        \} catch \(_:\ Exception\) \{"
+          replacement = """        val appInfo = try {
                     if (Build.VERSION.SDK_INT >= 33) {
                         pm.getPackageInfo(
                             pkg,
-                    PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+                            PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
                         )
-            } else {
+                    } else {
                         pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
-            }
+                    }
                 } catch (_: Exception) {"""
-          if old not in source:
+          updated, count = re.subn(pattern, lambda _: replacement, source, count=1)
+          if count != 1:
               raise SystemExit("Expected AppPermission.kt block not found; refusing to patch an unknown source version.")
-          path.write_text(source.replace(old, new, 1))
+          path.write_text(updated)
           PY
 
       - name: Build APK
